@@ -1,0 +1,6 @@
+{
+  "name": "AZURE FINS",
+  "description": "Premium aquarium fish farm and online fish sales delivering across Kerala, India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

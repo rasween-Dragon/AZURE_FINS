@@ -1,0 +1,308 @@
+{
+  "entities": {
+    "BusinessSettings": {
+      "title": "BusinessSettings",
+      "description": "Editable storefront configuration for AZURE FINS including public contact info, WhatsApp number, delivery details, homepage hero copy, and Instagram links.",
+      "type": "object",
+      "properties": {
+        "businessName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Public brand title."
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Hero tagline displayed below the brand title."
+        },
+        "heroSubtitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Hero delivery subtitle."
+        },
+        "deliveryBannerTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Kerala-wide delivery banner headline."
+        },
+        "deliveryBannerSubtitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Kerala-wide delivery banner subtitle."
+        },
+        "deliveryDescription": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 800,
+          "description": "Admin-managed description of delivery availability across Kerala."
+        },
+        "deliveryTerms": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600,
+          "description": "Optional admin-configured shipping conditions or timing details. Empty unless explicitly added by admin."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 30,
+          "pattern": "^[0-9+()\\-\\s]*$",
+          "description": "Public business phone number. Empty string until configured by admin."
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 24,
+          "pattern": "^[0-9+\\-\\s]*$",
+          "description": "Public WhatsApp number for order enquiries. Empty string hides WhatsApp actions."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Optional public business email address."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Business region or city shown in contact details."
+        },
+        "instagramHandle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Instagram handle (e.g. @azure_fins)."
+        },
+        "instagramUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^https://(www\\.)?instagram\\.com/[a-zA-Z0-9._\\-/]+$",
+          "description": "Instagram profile URL."
+        },
+        "aboutText": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 800,
+          "description": "About AZURE FINS farm description."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when settings were last updated."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin who updated the settings."
+        }
+      },
+      "required": [
+        "businessName",
+        "tagline",
+        "heroSubtitle",
+        "deliveryBannerTitle",
+        "deliveryBannerSubtitle",
+        "deliveryDescription",
+        "deliveryTerms",
+        "phoneNumber",
+        "whatsappNumber",
+        "email",
+        "location",
+        "instagramHandle",
+        "instagramUrl",
+        "aboutText",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "FishProduct": {
+      "title": "FishProduct",
+      "description": "Aquarium fish listing managed by admin and browsable by customers.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "scientificName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Betta", "Discus", "Guppy", "Cichlid", "Arowana", "Tetra", "Goldfish", "Other"]
+        },
+        "priceInr": {
+          "type": "number",
+          "description": "Price in Indian Rupees (0 to 1,000,000)."
+        },
+        "priceUnit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "sizeLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "availability": {
+          "type": "string",
+          "enum": ["In Stock", "Limited Stock", "Out of Stock", "Pre-Order"]
+        },
+        "deliveryAvailable": {
+          "type": "boolean"
+        },
+        "deliveryNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "name",
+        "scientificName",
+        "category",
+        "priceInr",
+        "priceUnit",
+        "description",
+        "imageUrl",
+        "sizeLabel",
+        "availability",
+        "deliveryAvailable",
+        "deliveryNote",
+        "featured",
+        "sortOrder",
+        "createdAt",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "InstagramPost": {
+      "title": "InstagramPost",
+      "description": "Curated Instagram gallery item linking to @azure_fins.",
+      "type": "object",
+      "properties": {
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "postUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "tag": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "caption",
+        "imageUrl",
+        "postUrl",
+        "tag",
+        "sortOrder",
+        "createdAt",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Read-only RBAC admin allowlist document managed outside client SDKs.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BusinessSettings" },
+      "description": "Publicly readable storefront configuration document (/settings/business). Writable only by verified admins."
+    },
+    "/fish/{fishId}": {
+      "schema": { "$ref": "#/entities/FishProduct" },
+      "description": "Public aquarium fish catalog. Create, update, and delete restricted to verified admins."
+    },
+    "/instagram/{postId}": {
+      "schema": { "$ref": "#/entities/InstagramPost" },
+      "description": "Curated @azure_fins gallery items. Create, update, and delete restricted to verified admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin UID registry. No client writes allowed."
+    }
+  }
+}

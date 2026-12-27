@@ -1,0 +1,387 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root,
+:root[data-tank-mood="azure"] {
+  --tank-bg-top: #051329;
+  --tank-bg-mid: #030b1a;
+  --tank-bg-bot: #020712;
+  --tank-glow-1: rgba(18, 108, 210, 0.3);
+  --tank-glow-2: rgba(0, 122, 224, 0.16);
+  --tank-glow-3: rgba(14, 78, 168, 0.18);
+  --tank-caustic: rgba(56, 178, 255, 0.25);
+  --tank-beam: rgba(135, 215, 255, 0.44);
+  --tank-glass: rgba(8, 26, 52, 0.54);
+  --tank-glass-hover: rgba(11, 35, 70, 0.68);
+  --tank-border: rgba(125, 200, 255, 0.14);
+  --tank-border-hover: rgba(86, 188, 255, 0.42);
+  --accent-primary: #1684F0;
+  --accent-glow: rgba(46, 168, 255, 0.45);
+  --accent-sheen: rgba(120, 214, 255, 0.22);
+  --edge-reflection: rgba(135, 215, 255, 0.14);
+}
+
+:root[data-tank-mood="sunlit"] {
+  --tank-bg-top: #082e4d;
+  --tank-bg-mid: #051c33;
+  --tank-bg-bot: #031122;
+  --tank-glow-1: rgba(46, 198, 232, 0.36);
+  --tank-glow-2: rgba(30, 168, 218, 0.24);
+  --tank-glow-3: rgba(18, 130, 196, 0.2);
+  --tank-caustic: rgba(125, 238, 255, 0.34);
+  --tank-beam: rgba(190, 245, 255, 0.55);
+  --tank-glass: rgba(8, 42, 70, 0.52);
+  --tank-glass-hover: rgba(12, 54, 88, 0.66);
+  --tank-border: rgba(140, 228, 255, 0.2);
+  --tank-border-hover: rgba(125, 232, 255, 0.5);
+  --accent-primary: #0E96B8;
+  --accent-glow: rgba(72, 220, 245, 0.48);
+  --accent-sheen: rgba(165, 244, 255, 0.26);
+  --edge-reflection: rgba(175, 242, 255, 0.2);
+}
+
+:root[data-tank-mood="moonlight"] {
+  --tank-bg-top: #04091b;
+  --tank-bg-mid: #020612;
+  --tank-bg-bot: #01030a;
+  --tank-glow-1: rgba(54, 88, 188, 0.24);
+  --tank-glow-2: rgba(38, 62, 152, 0.14);
+  --tank-glow-3: rgba(68, 92, 196, 0.14);
+  --tank-caustic: rgba(132, 168, 255, 0.16);
+  --tank-beam: rgba(168, 194, 255, 0.28);
+  --tank-glass: rgba(6, 13, 32, 0.62);
+  --tank-glass-hover: rgba(10, 20, 46, 0.76);
+  --tank-border: rgba(148, 178, 255, 0.14);
+  --tank-border-hover: rgba(148, 184, 255, 0.38);
+  --accent-primary: #3962D6;
+  --accent-glow: rgba(114, 152, 255, 0.42);
+  --accent-sheen: rgba(162, 192, 255, 0.2);
+  --edge-reflection: rgba(160, 190, 255, 0.11);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--tank-bg-bot);
+    color: #F0F7FF;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+
+  body {
+    overflow-x: hidden;
+    background:
+      radial-gradient(1150px 680px at 50% -10%, var(--tank-glow-1), transparent 65%),
+      radial-gradient(880px 580px at 15% 30%, var(--tank-glow-2), transparent 60%),
+      radial-gradient(780px 520px at 85% 65%, var(--tank-glow-3), transparent 65%),
+      linear-gradient(180deg, var(--tank-bg-top) 0%, var(--tank-bg-mid) 48%, var(--tank-bg-bot) 100%);
+    min-height: 100vh;
+    transition: background-color 450ms ease;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Outfit", system-ui, sans-serif;
+  }
+}
+
+.azure-glow-text {
+  text-shadow:
+    0 0 18px var(--accent-glow),
+    0 0 42px rgba(0, 120, 255, 0.24);
+}
+
+.azure-glow-subtle {
+  text-shadow: 0 0 14px var(--accent-glow);
+}
+
+.glass-panel {
+  background: var(--tank-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--tank-border);
+  transition: background-color 300ms ease, border-color 300ms ease;
+}
+
+.glass-card {
+  position: relative;
+  background: var(--tank-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--tank-border);
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 240ms ease,
+    background-color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.glass-card:hover {
+  border-color: var(--tank-border-hover);
+  background: var(--tank-glass-hover);
+  box-shadow: 0 18px 42px -18px var(--accent-glow);
+}
+
+/* Bioluminescent Hover Shimmer on Fish Cards */
+.bio-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.bio-card::after {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 34%,
+    var(--accent-sheen) 48%,
+    rgba(255, 255, 255, 0.08) 52%,
+    transparent 66%
+  );
+  transform: translate3d(-65%, 0, 0);
+  opacity: 0;
+  transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms ease;
+}
+
+.bio-card:hover::after {
+  transform: translate3d(55%, 0, 0);
+  opacity: 1;
+}
+
+.bio-card:hover {
+  transform: translate3d(0, -5px, 0);
+}
+
+/* Bioluminescent Hover Sheen on Buttons */
+.bio-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.bio-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 80%
+  );
+  transform: translate3d(-110%, 0, 0);
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bio-btn:hover::after {
+  transform: translate3d(110%, 0, 0);
+}
+
+/* Animated Caustic Light Waves Layer */
+.caustic-wave-layer {
+  position: absolute;
+  inset: -25%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.32;
+  background:
+    radial-gradient(ellipse 38% 18% at 22% 24%, var(--tank-caustic), transparent 70%),
+    radial-gradient(ellipse 46% 22% at 68% 18%, var(--tank-caustic), transparent 72%),
+    radial-gradient(ellipse 42% 20% at 48% 58%, var(--tank-caustic), transparent 72%),
+    repeating-linear-gradient(
+      118deg,
+      transparent 0px,
+      transparent 44px,
+      var(--tank-caustic) 58px,
+      transparent 74px
+    );
+  animation: causticWaveDrift 14s ease-in-out infinite;
+}
+
+.caustic-wave-soft {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.16;
+  background:
+    radial-gradient(ellipse 50% 24% at 30% 18%, var(--tank-caustic), transparent 70%),
+    radial-gradient(ellipse 44% 20% at 78% 64%, var(--tank-caustic), transparent 72%);
+  animation: causticWaveDrift 19s ease-in-out -6s infinite reverse;
+}
+
+/* Subtle Tank-Edge Glass Reflection */
+.tank-edge-left,
+.tank-edge-right {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.tank-edge-left {
+  left: 0;
+  background: linear-gradient(
+    90deg,
+    var(--edge-reflection) 0%,
+    rgba(255, 255, 255, 0.03) 35%,
+    transparent 100%
+  );
+  border-right: 1px solid rgba(160, 224, 255, 0.04);
+}
+
+.tank-edge-right {
+  right: 0;
+  background: linear-gradient(
+    270deg,
+    var(--edge-reflection) 0%,
+    rgba(255, 255, 255, 0.03) 35%,
+    transparent 100%
+  );
+  border-left: 1px solid rgba(160, 224, 255, 0.04);
+}
+
+@keyframes bubbleRise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.8);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.48;
+  }
+  50% {
+    transform: translate3d(14px, -50vh, 0) scale(1);
+    opacity: 0.34;
+  }
+  85% {
+    opacity: 0.18;
+  }
+  100% {
+    transform: translate3d(-10px, -110vh, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes swimRight {
+  0% {
+    transform: translate3d(-16vw, 0, 0);
+  }
+  25% {
+    transform: translate3d(20vw, -12px, 0);
+  }
+  50% {
+    transform: translate3d(55vw, 8px, 0);
+  }
+  75% {
+    transform: translate3d(88vw, -10px, 0);
+  }
+  100% {
+    transform: translate3d(118vw, 0, 0);
+  }
+}
+
+@keyframes swimLeft {
+  0% {
+    transform: translate3d(116vw, 0, 0) scaleX(-1);
+  }
+  25% {
+    transform: translate3d(78vw, 10px, 0) scaleX(-1);
+  }
+  50% {
+    transform: translate3d(42vw, -12px, 0) scaleX(-1);
+  }
+  75% {
+    transform: translate3d(10vw, 8px, 0) scaleX(-1);
+  }
+  100% {
+    transform: translate3d(-18vw, 0, 0) scaleX(-1);
+  }
+}
+
+@keyframes tailSway {
+  0%, 100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes causticShift {
+  0%, 100% {
+    transform: translate3d(-2%, 0, 0) scale(1);
+    opacity: 0.24;
+  }
+  50% {
+    transform: translate3d(2%, 1%, 0) scale(1.06);
+    opacity: 0.36;
+  }
+}
+
+@keyframes causticWaveDrift {
+  0%, 100% {
+    transform: translate3d(-4%, -2%, 0) scale(1) rotate(-1deg);
+  }
+  50% {
+    transform: translate3d(4%, 2%, 0) scale(1.06) rotate(1.2deg);
+  }
+}
+
+@keyframes heroFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.animate-bubble {
+  animation: bubbleRise var(--duration, 18s) linear var(--delay, 0s) infinite;
+}
+
+.animate-swim-right {
+  animation: swimRight var(--duration, 38s) linear var(--delay, 0s) infinite;
+}
+
+.animate-swim-left {
+  animation: swimLeft var(--duration, 44s) linear var(--delay, 0s) infinite;
+}
+
+.animate-tail {
+  transform-origin: 78% 50%;
+  animation: tailSway 1.6s ease-in-out infinite;
+}
+
+.animate-caustic {
+  animation: causticShift 11s ease-in-out infinite;
+}
+
+.animate-hero-float {
+  animation: heroFloat 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bubble,
+  .animate-swim-right,
+  .animate-swim-left,
+  .animate-tail,
+  .animate-caustic,
+  .animate-hero-float,
+  .caustic-wave-layer,
+  .caustic-wave-soft {
+    animation: none !important;
+  }
+
+  .bio-card::after,
+  .bio-btn::after {
+    display: none;
+  }
+}
