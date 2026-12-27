@@ -155,20 +155,38 @@ export function HeroBanner({
             </div>
           </div>
 
-          {/* Right Quiet Highlight Panel */}
-          <div className="glass-panel bio-card rounded-2xl p-5 sm:p-6 max-w-xs w-full shrink-0">
-            <p className="font-display text-sm font-semibold tracking-[0.06em] text-[#8AD4FF]">
-              {settings.deliveryBannerTitle}
-            </p>
-            <p className="mt-2 text-sm text-[#DCEEFF] leading-relaxed">
-              {settings.deliveryBannerSubtitle}
-            </p>
-            <a
-              href="#delivery"
-              className="inline-block mt-4 text-xs font-semibold text-[#6BC5FF] hover:text-white underline underline-offset-4 transition-colors whitespace-nowrap"
-            >
-              Delivery information
-            </a>
+          {/* Right Logo + Quiet Highlight Panel */}
+          <div className="flex flex-col items-center lg:items-end gap-5 shrink-0">
+            <div className="relative animate-hero-float">
+              <div
+                className="absolute inset-0 rounded-full blur-xl opacity-55 pointer-events-none"
+                style={{
+                  background:
+                    'radial-gradient(circle, var(--accent-glow) 0%, transparent 70%)',
+                }}
+                aria-hidden="true"
+              />
+              <img
+                src="/assets/aistudio/57427b51-dc50-4830-ab5e-d7a494ac370e_280a7e29.png"
+                alt={`${settings.businessName} official logo`}
+                className="relative w-36 h-36 sm:w-44 sm:h-44 lg:w-52 lg:h-52 rounded-full object-cover ring-2 ring-sky-300/40 shadow-[0_0_48px_-6px_var(--accent-glow)]"
+              />
+            </div>
+
+            <div className="glass-panel bio-card rounded-2xl p-5 sm:p-6 max-w-xs w-full shrink-0">
+              <p className="font-display text-sm font-semibold tracking-[0.06em] text-[#8AD4FF]">
+                {settings.deliveryBannerTitle}
+              </p>
+              <p className="mt-2 text-sm text-[#DCEEFF] leading-relaxed">
+                {settings.deliveryBannerSubtitle}
+              </p>
+              <a
+                href="#delivery"
+                className="inline-block mt-4 text-xs font-semibold text-[#6BC5FF] hover:text-white underline underline-offset-4 transition-colors whitespace-nowrap"
+              >
+                Delivery information
+              </a>
+            </div>
           </div>
         </div>
       </div>

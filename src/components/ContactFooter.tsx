@@ -26,9 +26,16 @@ export function ContactFooter({ settings, enquiry, onOpenAdmin }: ContactFooterP
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-12 border-b border-sky-300/12">
           {/* Brand Summary */}
           <div className="lg:col-span-5">
-            <h2 className="font-display text-2xl font-bold tracking-[0.14em] text-[#F0F7FF] azure-glow-subtle">
-              {settings.businessName}
-            </h2>
+            <div className="inline-flex items-center gap-3">
+              <img
+                src="/assets/aistudio/57427b51-dc50-4830-ab5e-d7a494ac370e_280a7e29.png"
+                alt={`${settings.businessName} logo`}
+                className="w-11 h-11 rounded-full object-cover ring-1 ring-sky-300/35 shadow-[0_0_20px_-4px_var(--accent-glow)] shrink-0"
+              />
+              <h2 className="font-display text-2xl font-bold tracking-[0.14em] text-[#F0F7FF] azure-glow-subtle">
+                {settings.businessName}
+              </h2>
+            </div>
             <p className="mt-2 text-xs font-semibold tracking-[0.14em] text-[#7FD1FF]">
               {settings.tagline} · {settings.heroSubtitle}
             </p>
