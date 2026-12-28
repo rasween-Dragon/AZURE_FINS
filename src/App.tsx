@@ -94,6 +94,18 @@ function StorefrontApp() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  useEffect(() => {
+    const existing = document.head.querySelector('link[rel="canonical"]');
+    if (isAdminRoute) {
+      existing?.remove();
+    } else if (!existing) {
+      const link = document.createElement('link');
+      link.rel = 'canonical';
+      link.href = 'https://azure-fins.vercel.app/';
+      document.head.appendChild(link);
+    }
+  }, [isAdminRoute]);
+
   const exitAdmin = useCallback(() => {
     window.history.pushState({}, '', '/');
     setIsAdminRoute(false);
