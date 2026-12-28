@@ -343,6 +343,18 @@
   }
 }
 
+@keyframes lockShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-10px, 0, 0); }
+  40% { transform: translate3d(10px, 0, 0); }
+  60% { transform: translate3d(-7px, 0, 0); }
+  80% { transform: translate3d(7px, 0, 0); }
+}
+
+.animate-lock-shake {
+  animation: lockShake 0.42s ease-in-out;
+}
+
 .animate-bubble {
   animation: bubbleRise var(--duration, 18s) linear var(--delay, 0s) infinite;
 }

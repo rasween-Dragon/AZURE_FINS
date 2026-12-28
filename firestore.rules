@@ -52,6 +52,17 @@ service cloud.firestore {
         && url.matches('^https://(www\\.)?instagram\\.com/[a-zA-Z0-9._\\-/]+$');
     }
 
+    function isSafeHttpsUrl(url) {
+      return url is string
+        && url.size() >= 8
+        && url.size() <= 300
+        && url.matches('^https://[a-zA-Z0-9.\\-]+.*$');
+    }
+
+    function isValidSocialPlatform(platform) {
+      return platform in ['YouTube', 'Instagram', 'Facebook', 'WhatsApp', 'Telegram', 'X', 'Website', 'Other'];
+    }
+
     // ---- Validation Blueprints ----
     function isValidBusinessSettings(data) {
       return data.keys().hasAll([
@@ -144,6 +155,24 @@ service cloud.firestore {
         && data.updatedBy == request.auth.uid;
     }
 
+    function isValidSocialLink(data) {
+      return data.keys().hasAll([
+          'label', 'platform', 'url', 'sortOrder',
+          'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'label', 'platform', 'url', 'sortOrder',
+          'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 50
+        && isValidSocialPlatform(data.platform)
+        && isSafeHttpsUrl(data.url)
+        && (data.sortOrder is int || data.sortOrder is float) && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
     // ---- Collections ----
 
     // Trusted admin UID registry (read self only; zero client writes)
@@ -219,6 +248,28 @@ service cloud.firestore {
         && isAdmin();
 
       allow delete: if isValidId(postId) && isAdmin();
+    }
+
+    // Custom social/external links (YouTube, Facebook, Telegram, etc.)
+    match /socialLinks/{linkId} {
+      allow get: if isValidId(linkId);
+      allow list: if resource.data.sortOrder >= 0;
+
+      allow create: if isValidId(linkId)
+        && isValidSocialLink(incoming())
+        && incoming().createdAt == request.time
+        && isAdmin();
+
+      allow update: if isValidId(linkId)
+        && isValidSocialLink(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'label', 'platform', 'url', 'sortOrder',
+          'updatedAt', 'updatedBy'
+        ])
+        && isAdmin();
+
+      allow delete: if isValidId(linkId) && isAdmin();
     }
   }
 }

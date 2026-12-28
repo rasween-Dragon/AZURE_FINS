@@ -270,6 +270,53 @@
         "updatedBy"
       ]
     },
+    "SocialLink": {
+      "title": "SocialLink",
+      "description": "Custom external social or channel link (e.g. YouTube, Facebook, Telegram, Website) managed by admin.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["YouTube", "Instagram", "Facebook", "WhatsApp", "Telegram", "X", "Website", "Other"]
+        },
+        "url": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 300,
+          "pattern": "^https://[a-zA-Z0-9.\\-]+.*$"
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "label",
+        "platform",
+        "url",
+        "sortOrder",
+        "createdAt",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
     "AdminRecord": {
       "title": "AdminRecord",
       "description": "Read-only RBAC admin allowlist document managed outside client SDKs.",
@@ -299,6 +346,10 @@
     "/instagram/{postId}": {
       "schema": { "$ref": "#/entities/InstagramPost" },
       "description": "Curated @azure_fins gallery items. Create, update, and delete restricted to verified admins."
+    },
+    "/socialLinks/{linkId}": {
+      "schema": { "$ref": "#/entities/SocialLink" },
+      "description": "Admin-managed social and external links such as YouTube, Facebook, Telegram, or websites. Publicly readable; admin writes only."
     },
     "/admins/{adminUid}": {
       "schema": { "$ref": "#/entities/AdminRecord" },

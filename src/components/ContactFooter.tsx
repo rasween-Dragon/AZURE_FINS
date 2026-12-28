@@ -4,15 +4,17 @@ import {
   hasConfiguredPhone,
   type BusinessSettings,
   type EnquiryContext,
+  type SocialLink,
 } from '../types';
+import { getPlatformIcon } from './admin/AdminSocialLinksTab';
 
 interface ContactFooterProps {
   settings: BusinessSettings;
+  socialLinks: SocialLink[];
   enquiry: EnquiryContext;
-  onOpenAdmin: () => void;
 }
 
-export function ContactFooter({ settings, enquiry, onOpenAdmin }: ContactFooterProps) {
+export function ContactFooter({ settings, socialLinks, enquiry }: ContactFooterProps) {
   const whatsappUrl = buildGeneralWhatsAppUrl(settings, enquiry);
   const showPhone = hasConfiguredPhone(settings.phoneNumber);
   const showEmail = Boolean(settings.email.trim());
@@ -43,6 +45,7 @@ export function ContactFooter({ settings, enquiry, onOpenAdmin }: ContactFooterP
               Aquarium fish farm and online fish sales serving hobbyists across Kerala, India.
             </p>
 
+            {/* Primary & Admin-Added Social Links */}
             <div className="mt-6 flex flex-wrap items-center gap-3">
               {whatsappUrl && (
                 <a
@@ -73,6 +76,22 @@ export function ContactFooter({ settings, enquiry, onOpenAdmin }: ContactFooterP
                 <Instagram className="w-4 h-4 text-[#7FD1FF]" />
                 {settings.instagramHandle}
               </a>
+
+              {socialLinks.map((link) => {
+                const Icon = getPlatformIcon(link.platform);
+                return (
+                  <a
+                    key={link.id}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bio-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-400/10 hover:bg-sky-400/18 border border-sky-300/20 text-[#E0F0FF] text-xs font-semibold transition-colors whitespace-nowrap"
+                  >
+                    <Icon className="w-4 h-4 text-[#7FD1FF]" />
+                    {link.label}
+                  </a>
+                );
+              })}
             </div>
           </div>
 
@@ -117,7 +136,7 @@ export function ContactFooter({ settings, enquiry, onOpenAdmin }: ContactFooterP
             )}
           </div>
 
-          {/* Quick Navigation */}
+          {/* Quick Navigation (Admin link removed) */}
           <div className="lg:col-span-3 space-y-3">
             <h3 className="font-display text-sm font-semibold tracking-wide text-[#E5F2FF]">
               Explore
@@ -137,15 +156,6 @@ export function ContactFooter({ settings, enquiry, onOpenAdmin }: ContactFooterP
                 <a href="#gallery" className="hover:text-white transition-colors">
                   Instagram Gallery
                 </a>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={onOpenAdmin}
-                  className="hover:text-white transition-colors"
-                >
-                  Admin Dashboard
-                </button>
               </li>
             </ul>
           </div>

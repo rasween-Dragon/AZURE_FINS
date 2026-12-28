@@ -85,6 +85,38 @@ export interface InstagramPost {
   updatedBy?: string;
 }
 
+export type SocialPlatform =
+  | 'YouTube'
+  | 'Instagram'
+  | 'Facebook'
+  | 'WhatsApp'
+  | 'Telegram'
+  | 'X'
+  | 'Website'
+  | 'Other';
+
+export const SOCIAL_PLATFORMS: SocialPlatform[] = [
+  'YouTube',
+  'Instagram',
+  'Facebook',
+  'WhatsApp',
+  'Telegram',
+  'X',
+  'Website',
+  'Other',
+];
+
+export interface SocialLink {
+  id: string;
+  label: string;
+  platform: SocialPlatform;
+  url: string;
+  sortOrder: number;
+  createdAt?: Timestamp | Date | string;
+  updatedAt?: Timestamp | Date | string;
+  updatedBy?: string;
+}
+
 /** Strict limits mirrored verbatim from firebase-blueprint.json & firestore.rules */
 export const BLUEPRINT_LIMITS = {
   businessName: 80,
@@ -111,6 +143,8 @@ export const BLUEPRINT_LIMITS = {
   igCaption: 300,
   igPostUrl: 300,
   igTag: 60,
+  socialLabel: 50,
+  socialUrl: 300,
   priceMax: 1000000,
   sortMax: 1000,
 } as const;
@@ -121,6 +155,7 @@ export const SAFE_IMAGE_URL_REGEX =
   /^(?:\/src\/assets\/images\/[a-zA-Z0-9_\-]+\.(?:jpg|jpeg|png|webp)|https:\/\/[a-zA-Z0-9.\-]+\/.*)$/;
 export const SAFE_INSTAGRAM_URL_REGEX =
   /^https:\/\/(?:www\.)?instagram\.com\/[a-zA-Z0-9._\-/]+$/;
+export const SAFE_HTTPS_URL_REGEX = /^https:\/\/[a-zA-Z0-9.\-]+.*$/;
 
 /** Strip non-digit characters for wa.me link generation */
 export function sanitizeWhatsAppDigits(raw: string): string {

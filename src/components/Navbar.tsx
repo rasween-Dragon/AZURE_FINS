@@ -3,8 +3,7 @@ import { Menu, X } from 'lucide-react';
 
 interface NavbarProps {
   businessName: string;
-  onOpenAdmin: () => void;
-  isAdminView: boolean;
+  instagramUrl: string;
 }
 
 const NAV_LINKS = [
@@ -14,7 +13,7 @@ const NAV_LINKS = [
   { href: '#contact', label: 'Contact' },
 ];
 
-export function Navbar({ businessName, onOpenAdmin, isAdminView }: NavbarProps) {
+export function Navbar({ businessName, instagramUrl }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -23,12 +22,6 @@ export function Navbar({ businessName, onOpenAdmin, isAdminView }: NavbarProps) 
         {/* Zone 1: Logo + Single-line Brand Wordmark */}
         <a
           href="#top"
-          onClick={(e) => {
-            if (isAdminView) {
-              e.preventDefault();
-              onOpenAdmin();
-            }
-          }}
           className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-[0.14em] text-[#F0F7FF] azure-glow-subtle whitespace-nowrap shrink-0 hover:text-[#7FD1FF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2EA8FF] rounded-lg"
         >
           <img
@@ -45,9 +38,6 @@ export function Navbar({ businessName, onOpenAdmin, isAdminView }: NavbarProps) 
             <a
               key={link.href}
               href={link.href}
-              onClick={() => {
-                if (isAdminView) onOpenAdmin();
-              }}
               className="whitespace-nowrap shrink-0 py-1 hover:text-[#F0F7FF] border-b border-transparent hover:border-[#2EA8FF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2EA8FF] rounded-sm"
             >
               {link.label}
@@ -55,15 +45,16 @@ export function Navbar({ businessName, onOpenAdmin, isAdminView }: NavbarProps) 
           ))}
         </nav>
 
-        {/* Zone 3: 1 Primary Action */}
+        {/* Zone 3: 1 Primary Public Action (Admin removed from storefront) */}
         <div className="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenAdmin}
-            className="px-4 py-2 rounded-lg text-xs font-semibold tracking-wide bg-[#147CE5]/90 hover:bg-[#2EA8FF] text-white border border-sky-300/25 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FD1FF]"
+          <a
+            href={instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bio-btn px-4 py-2 rounded-lg text-xs font-semibold tracking-wide bg-[var(--accent-primary)] hover:brightness-110 text-white border border-sky-300/25 transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FD1FF]"
           >
-            {isAdminView ? 'View Store' : 'Admin'}
-          </button>
+            Follow Us
+          </a>
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
@@ -82,10 +73,7 @@ export function Navbar({ businessName, onOpenAdmin, isAdminView }: NavbarProps) 
             <a
               key={link.href}
               href={link.href}
-              onClick={() => {
-                setMobileOpen(false);
-                if (isAdminView) onOpenAdmin();
-              }}
+              onClick={() => setMobileOpen(false)}
               className="py-2.5 px-3 rounded-lg text-sm font-medium text-[#C8E3FC] hover:bg-sky-400/10 hover:text-white transition-colors"
             >
               {link.label}

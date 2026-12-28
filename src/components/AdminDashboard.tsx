@@ -2,15 +2,17 @@ import { useEffect, useState } from 'react';
 import { signInWithPopup, signOut, type User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import {
+  AlertCircle,
   ArrowLeft,
   CheckCircle2,
   Fish,
   Instagram,
+  KeyRound,
   LayoutTemplate,
+  Link as LinkIcon,
   Lock,
   LogOut,
   Phone,
-  AlertCircle,
 } from 'lucide-react';
 import { auth, db, googleProvider } from '../firebase';
 import {
@@ -18,12 +20,14 @@ import {
   type BusinessSettings,
   type FishProduct,
   type InstagramPost,
+  type SocialLink,
 } from '../types';
 import { AdminSettingsTab } from './admin/AdminSettingsTab';
 import { AdminFishTab } from './admin/AdminFishTab';
 import { AdminInstagramTab } from './admin/AdminInstagramTab';
+import { AdminSocialLinksTab } from './admin/AdminSocialLinksTab';
 
-type AdminTab = 'contact-delivery' | 'fish' | 'brand' | 'instagram';
+type AdminTab = 'contact-delivery' | 'fish' | 'brand' | 'instagram' | 'social-links';
 
 interface AdminDashboardProps {
   user: User | null;
@@ -33,6 +37,8 @@ interface AdminDashboardProps {
   hasRemoteCatalog: boolean;
   firestorePosts: InstagramPost[];
   hasRemoteGallery: boolean;
+  socialLinks: SocialLink[];
+  onLockScreen: (resetPin?: boolean) => void;
   onExit: () => void;
 }
 
@@ -44,6 +50,8 @@ export function AdminDashboard({
   hasRemoteCatalog,
   firestorePosts,
   hasRemoteGallery,
+  socialLinks,
+  onLockScreen,
   onExit,
 }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState<AdminTab>('contact-delivery');
@@ -126,10 +134,10 @@ export function AdminDashboard({
           </div>
           <div>
             <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#F0F7FF]">
-              Admin Dashboard
+              Verify Admin Account
             </h1>
             <p className="mt-2.5 text-sm text-[#9FC3E6] leading-relaxed">
-              Sign in with the authorized Google account to manage phone numbers, WhatsApp enquiries, Kerala delivery details, fish listings, and the Instagram gallery.
+              Passcode accepted. Sign in with your authorized Google account to edit store settings, fish listings, delivery info, and social links.
             </p>
           </div>
 
@@ -144,14 +152,21 @@ export function AdminDashboard({
               type="button"
               disabled={signingIn}
               onClick={handleSignIn}
-              className="w-full py-3 rounded-xl bg-[#1684F0] hover:bg-[#2EA8FF] disabled:opacity-60 text-white text-sm font-semibold transition-colors"
+              className="bio-btn w-full py-3 rounded-xl bg-[#1684F0] hover:bg-[#2EA8FF] disabled:opacity-60 text-white text-sm font-semibold transition-colors"
             >
               {signingIn ? 'Signing in...' : 'Sign in with Google'}
             </button>
             <button
               type="button"
+              onClick={() => onLockScreen(false)}
+              className="py-2 text-xs font-medium text-[#FFCF70] hover:text-[#FFA500] transition-colors"
+            >
+              Return to Passcode Lock
+            </button>
+            <button
+              type="button"
               onClick={onExit}
-              className="inline-flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-[#9FC3E6] hover:text-white transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 py-2 text-xs font-medium text-[#9FC3E6] hover:text-white transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Back to Storefront
@@ -198,6 +213,7 @@ export function AdminDashboard({
   const tabs: Array<{ id: AdminTab; label: string; icon: typeof Phone }> = [
     { id: 'contact-delivery', label: 'Contact & Delivery', icon: Phone },
     { id: 'fish', label: 'Fish Catalog', icon: Fish },
+    { id: 'social-links', label: 'Social Links', icon: LinkIcon },
     { id: 'brand', label: 'Homepage & Brand', icon: LayoutTemplate },
     { id: 'instagram', label: 'Instagram Gallery', icon: Instagram },
   ];
@@ -215,11 +231,27 @@ export function AdminDashboard({
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => onLockScreen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#FFA500]/35 bg-[#FFA500]/10 hover:bg-[#FFA500]/20 text-xs font-semibold text-[#FFCF70] whitespace-nowrap"
+          >
+            <KeyRound className="w-3.5 h-3.5" />
+            Change Passcode
+          </button>
+          <button
+            type="button"
+            onClick={() => onLockScreen(false)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-sky-300/20 text-xs font-semibold text-[#C8E3FC] hover:text-white hover:bg-sky-400/10 whitespace-nowrap"
+          >
+            <Lock className="w-3.5 h-3.5" />
+            Lock
+          </button>
           <button
             type="button"
             onClick={onExit}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-sky-300/20 text-xs font-semibold text-[#C8E3FC] hover:text-white hover:bg-sky-400/10 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-sky-300/20 text-xs font-semibold text-[#C8E3FC] hover:text-white hover:bg-sky-400/10 whitespace-nowrap"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Storefront
@@ -227,7 +259,7 @@ export function AdminDashboard({
           <button
             type="button"
             onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-400/10 hover:bg-sky-400/20 border border-sky-300/20 text-xs font-semibold text-[#E8F4FF] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-400/10 hover:bg-sky-400/20 border border-sky-300/20 text-xs font-semibold text-[#E8F4FF] whitespace-nowrap"
           >
             <LogOut className="w-3.5 h-3.5" />
             Sign Out
@@ -300,6 +332,14 @@ export function AdminDashboard({
         <AdminFishTab
           firestoreFish={firestoreFish}
           hasRemoteCatalog={hasRemoteCatalog}
+          user={user}
+          onSaved={(text) => setNotice({ type: 'success', text })}
+          onError={(text) => setNotice({ type: 'error', text })}
+        />
+      )}
+      {activeTab === 'social-links' && (
+        <AdminSocialLinksTab
+          links={socialLinks}
           user={user}
           onSaved={(text) => setNotice({ type: 'success', text })}
           onError={(text) => setNotice({ type: 'error', text })}

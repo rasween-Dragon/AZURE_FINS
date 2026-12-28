@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { collection, doc, limit, onSnapshot, query, where } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
@@ -12,6 +12,7 @@ import type {
   FishProduct,
   InstagramPost,
   KeralaDistrict,
+  SocialLink,
 } from './types';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { UnderwaterScene } from './components/UnderwaterScene';
@@ -27,9 +28,15 @@ import { DeliverySection } from './components/DeliverySection';
 import { InstagramGallery } from './components/InstagramGallery';
 import { ContactFooter } from './components/ContactFooter';
 import { AdminDashboard } from './components/AdminDashboard';
+import { AdminLockScreen } from './components/AdminLockScreen';
 
 const MOOD_STORAGE_KEY = 'azure_fins_tank_mood';
 const DISTRICT_STORAGE_KEY = 'azure_fins_kerala_district';
+
+function isAdminPath(pathname: string): boolean {
+  const clean = pathname.replace(/\/+$/, '').toLowerCase();
+  return clean === '/admin';
+}
 
 function loadInitialMood(): TankMood {
   try {
@@ -55,9 +62,14 @@ function loadInitialDistrict(): KeralaDistrict | '' {
 function StorefrontApp() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [isAdminView, setIsAdminView] = useState(false);
-  const [selectedFish, setSelectedFish] = useState<FishProduct | null>(null);
 
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() =>
+    isAdminPath(window.location.pathname)
+  );
+  const [pinUnlocked, setPinUnlocked] = useState(false);
+  const [forcePinSetup, setForcePinSetup] = useState(false);
+
+  const [selectedFish, setSelectedFish] = useState<FishProduct | null>(null);
   const [tankMood, setTankMood] = useState<TankMood>(loadInitialMood);
   const [selectedDistrict, setSelectedDistrict] = useState<KeralaDistrict | ''>(loadInitialDistrict);
   const [customerPhone, setCustomerPhone] = useState('');
@@ -66,6 +78,29 @@ function StorefrontApp() {
   const [firestoreFish, setFirestoreFish] = useState<FishProduct[]>([]);
   const [fishLoaded, setFishLoaded] = useState(false);
   const [firestorePosts, setFirestorePosts] = useState<InstagramPost[]>([]);
+  const [socialLinks, setSocialLinks] = useState<SocialLink[]>([]);
+
+  // Listen for browser back/forward navigation between / and /admin
+  useEffect(() => {
+    const handlePopState = () => {
+      const nextIsAdmin = isAdminPath(window.location.pathname);
+      setIsAdminRoute(nextIsAdmin);
+      if (!nextIsAdmin) {
+        setPinUnlocked(false);
+        setForcePinSetup(false);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const exitAdmin = useCallback(() => {
+    window.history.pushState({}, '', '/');
+    setIsAdminRoute(false);
+    setPinUnlocked(false);
+    setForcePinSetup(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-tank-mood', tankMood);
@@ -152,17 +187,80 @@ function StorefrontApp() {
       }
     );
 
+    const socialQuery = query(
+      collection(db, 'socialLinks'),
+      where('sortOrder', '>=', 0),
+      limit(20)
+    );
+    const unsubSocial = onSnapshot(
+      socialQuery,
+      (snapshot) => {
+        const items = snapshot.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<SocialLink, 'id'>) }))
+          .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+        setSocialLinks(items);
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, 'socialLinks');
+      }
+    );
+
     return () => {
       unsubSettings();
       unsubFish();
       unsubIg();
+      unsubSocial();
     };
   }, []);
 
-  const hasRemoteCatalog = firestoreFish.length > 0;
-  const hasRemoteGallery = firestorePosts.length > 0;
-  const activeFishList = hasRemoteCatalog ? firestoreFish : DEFAULT_FISH_CATALOG;
-  const activeGallery = hasRemoteGallery ? firestorePosts : DEFAULT_INSTAGRAM_GALLERY;
+  // Direct /admin route: render full-screen skull + amber passcode lock screen first
+  if (isAdminRoute && !pinUnlocked) {
+    return (
+      <AdminLockScreen
+        forceSetupMode={forcePinSetup}
+        onUnlock={() => {
+          setForcePinSetup(false);
+          setPinUnlocked(true);
+        }}
+        onForgotBypassWithGoogle={() => {
+          setForcePinSetup(false);
+          setPinUnlocked(true);
+        }}
+        onExit={exitAdmin}
+      />
+    );
+  }
+
+  // Unlocked /admin dashboard view (still verified by Google Auth + Firestore rules)
+  if (isAdminRoute && pinUnlocked) {
+    return (
+      <div className="relative min-h-screen overflow-x-clip">
+        <UnderwaterScene />
+        <main className="relative z-10">
+          <AdminDashboard
+            user={user}
+            authReady={authReady}
+            settings={settings}
+            firestoreFish={firestoreFish}
+            hasRemoteCatalog={firestoreFish.length > 0}
+            firestorePosts={firestorePosts}
+            hasRemoteGallery={firestorePosts.length > 0}
+            socialLinks={socialLinks}
+            onLockScreen={(resetPin = false) => {
+              setForcePinSetup(resetPin);
+              setPinUnlocked(false);
+            }}
+            onExit={exitAdmin}
+          />
+        </main>
+      </div>
+    );
+  }
+
+  const activeFishList =
+    firestoreFish.length > 0 ? firestoreFish : DEFAULT_FISH_CATALOG;
+  const activeGallery =
+    firestorePosts.length > 0 ? firestorePosts : DEFAULT_INSTAGRAM_GALLERY;
   const enquiry = { district: selectedDistrict, customerPhone };
 
   return (
@@ -172,58 +270,33 @@ function StorefrontApp() {
 
       <Navbar
         businessName={settings.businessName}
-        isAdminView={isAdminView}
-        onOpenAdmin={() => {
-          setIsAdminView((prev) => !prev);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        instagramUrl={settings.instagramUrl}
       />
 
       <main className="relative z-10">
-        {isAdminView ? (
-          <AdminDashboard
-            user={user}
-            authReady={authReady}
-            settings={settings}
-            firestoreFish={firestoreFish}
-            hasRemoteCatalog={hasRemoteCatalog}
-            firestorePosts={firestorePosts}
-            hasRemoteGallery={hasRemoteGallery}
-            onExit={() => {
-              setIsAdminView(false);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          />
-        ) : (
-          <>
-            <HeroBanner
-              settings={settings}
-              mood={tankMood}
-              onMoodChange={setTankMood}
-              enquiry={enquiry}
-            />
-            <FishCatalog
-              fishList={activeFishList}
-              settings={settings}
-              isLoading={!fishLoaded}
-              selectedDistrict={selectedDistrict}
-              customerPhone={customerPhone}
-              onDistrictChange={setSelectedDistrict}
-              onCustomerPhoneChange={setCustomerPhone}
-              onSelectFish={setSelectedFish}
-            />
-            <DeliverySection settings={settings} enquiry={enquiry} />
-            <InstagramGallery settings={settings} posts={activeGallery} />
-            <ContactFooter
-              settings={settings}
-              enquiry={enquiry}
-              onOpenAdmin={() => {
-                setIsAdminView(true);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-            />
-          </>
-        )}
+        <HeroBanner
+          settings={settings}
+          mood={tankMood}
+          onMoodChange={setTankMood}
+          enquiry={enquiry}
+        />
+        <FishCatalog
+          fishList={activeFishList}
+          settings={settings}
+          isLoading={!fishLoaded}
+          selectedDistrict={selectedDistrict}
+          customerPhone={customerPhone}
+          onDistrictChange={setSelectedDistrict}
+          onCustomerPhoneChange={setCustomerPhone}
+          onSelectFish={setSelectedFish}
+        />
+        <DeliverySection settings={settings} enquiry={enquiry} />
+        <InstagramGallery settings={settings} posts={activeGallery} />
+        <ContactFooter
+          settings={settings}
+          socialLinks={socialLinks}
+          enquiry={enquiry}
+        />
       </main>
 
       <FishDetailModal
