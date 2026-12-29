@@ -16,23 +16,24 @@ service cloud.firestore {
       return resource.data;
     }
 
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function isVerified() {
-      return isSignedIn() && request.auth.token.email_verified == true;
-    }
-
     function isValidId(id) {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
-    function isAdmin() {
-      return isVerified() && (
-        request.auth.token.email == 'neon.shade21@gmail.com' ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+    // Server-side salted SHA-256 verification of the company admin passcode.
+    // Plaintext passcode is never stored in client source code or publicly readable docs.
+    function isValidPassValue(pass) {
+      return pass is string
+        && pass.size() >= 1
+        && pass.size() <= 32
+        && hashing.sha256(('azure_fins_pass:' + pass).toUtf8()).toBase64() == 'U75DEveff012hJjbPmtAXe52+G+33bvOHAEauslb/fs=';
+    }
+
+    function isAuthorizedPassTx(txId) {
+      return isValidId(txId)
+        && existsAfter(/databases/$(database)/documents/adminPass/$(txId))
+        && getAfter(/databases/$(database)/documents/adminPass/$(txId)).data.at == request.time
+        && isValidPassValue(getAfter(/databases/$(database)/documents/adminPass/$(txId)).data.pass);
     }
 
     function isSafeImageUrl(url) {
@@ -70,14 +71,14 @@ service cloud.firestore {
           'deliveryBannerTitle', 'deliveryBannerSubtitle', 'deliveryDescription', 'deliveryTerms',
           'phoneNumber', 'whatsappNumber', 'email', 'location',
           'instagramHandle', 'instagramUrl', 'aboutText',
-          'updatedAt', 'updatedBy'
+          'updatedAt', 'updatedBy', 'lastTxId'
         ])
         && data.keys().hasOnly([
           'businessName', 'tagline', 'heroSubtitle',
           'deliveryBannerTitle', 'deliveryBannerSubtitle', 'deliveryDescription', 'deliveryTerms',
           'phoneNumber', 'whatsappNumber', 'email', 'location',
           'instagramHandle', 'instagramUrl', 'aboutText',
-          'updatedAt', 'updatedBy'
+          'updatedAt', 'updatedBy', 'lastTxId'
         ])
         && data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 80
         && data.tagline is string && data.tagline.size() >= 1 && data.tagline.size() <= 100
@@ -94,7 +95,8 @@ service cloud.firestore {
         && isSafeInstagramUrl(data.instagramUrl)
         && data.aboutText is string && data.aboutText.size() <= 800
         && data.updatedAt == request.time
-        && data.updatedBy == request.auth.uid;
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && isValidId(data.lastTxId);
     }
 
     function isValidFishCategory(cat) {
@@ -110,13 +112,13 @@ service cloud.firestore {
           'name', 'scientificName', 'category', 'priceInr', 'priceUnit',
           'description', 'imageUrl', 'sizeLabel', 'availability',
           'deliveryAvailable', 'deliveryNote', 'featured', 'sortOrder',
-          'createdAt', 'updatedAt', 'updatedBy'
+          'archived', 'createdAt', 'updatedAt', 'updatedBy', 'lastTxId'
         ])
         && data.keys().hasOnly([
           'name', 'scientificName', 'category', 'priceInr', 'priceUnit',
           'description', 'imageUrl', 'sizeLabel', 'availability',
           'deliveryAvailable', 'deliveryNote', 'featured', 'sortOrder',
-          'createdAt', 'updatedAt', 'updatedBy'
+          'archived', 'createdAt', 'updatedAt', 'updatedBy', 'lastTxId'
         ])
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
         && data.scientificName is string && data.scientificName.size() <= 120
@@ -131,57 +133,67 @@ service cloud.firestore {
         && data.deliveryNote is string && data.deliveryNote.size() <= 240
         && data.featured is bool
         && (data.sortOrder is int || data.sortOrder is float) && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.archived is bool
         && data.createdAt is timestamp
         && data.updatedAt == request.time
-        && data.updatedBy == request.auth.uid;
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && isValidId(data.lastTxId);
     }
 
     function isValidInstagramPost(data) {
       return data.keys().hasAll([
           'caption', 'imageUrl', 'postUrl', 'tag', 'sortOrder',
-          'createdAt', 'updatedAt', 'updatedBy'
+          'archived', 'createdAt', 'updatedAt', 'updatedBy', 'lastTxId'
         ])
         && data.keys().hasOnly([
           'caption', 'imageUrl', 'postUrl', 'tag', 'sortOrder',
-          'createdAt', 'updatedAt', 'updatedBy'
+          'archived', 'createdAt', 'updatedAt', 'updatedBy', 'lastTxId'
         ])
         && data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 300
         && isSafeImageUrl(data.imageUrl)
         && isSafeInstagramUrl(data.postUrl)
         && data.tag is string && data.tag.size() <= 60
         && (data.sortOrder is int || data.sortOrder is float) && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.archived is bool
         && data.createdAt is timestamp
         && data.updatedAt == request.time
-        && data.updatedBy == request.auth.uid;
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && isValidId(data.lastTxId);
     }
 
     function isValidSocialLink(data) {
       return data.keys().hasAll([
           'label', 'platform', 'url', 'sortOrder',
-          'createdAt', 'updatedAt', 'updatedBy'
+          'archived', 'createdAt', 'updatedAt', 'updatedBy', 'lastTxId'
         ])
         && data.keys().hasOnly([
           'label', 'platform', 'url', 'sortOrder',
-          'createdAt', 'updatedAt', 'updatedBy'
+          'archived', 'createdAt', 'updatedAt', 'updatedBy', 'lastTxId'
         ])
         && data.label is string && data.label.size() >= 1 && data.label.size() <= 50
         && isValidSocialPlatform(data.platform)
         && isSafeHttpsUrl(data.url)
         && (data.sortOrder is int || data.sortOrder is float) && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.archived is bool
         && data.createdAt is timestamp
         && data.updatedAt == request.time
-        && data.updatedBy == request.auth.uid;
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && isValidId(data.lastTxId);
     }
 
     // ---- Collections ----
 
-    // Trusted admin UID registry (read self only; zero client writes)
-    match /admins/{adminUid} {
-      allow get: if isSignedIn() && isValidId(adminUid) && request.auth.uid == adminUid;
-      allow list, create, update, delete: if false;
+    // Write-only passcode proof collection; never readable, updatable, or deletable
+    match /adminPass/{txId} {
+      allow read, update, delete: if false;
+      allow create: if isValidId(txId)
+        && incoming().keys().hasAll(['pass', 'at'])
+        && incoming().keys().hasOnly(['pass', 'at'])
+        && incoming().at == request.time
+        && isValidPassValue(incoming().pass);
     }
 
-    // Public storefront settings (/settings/business); admin writes only
+    // Public storefront settings (/settings/business); passcode-verified atomic batch writes only
     match /settings/{settingId} {
       allow get: if isValidId(settingId) && settingId == 'business';
       allow list, delete: if false;
@@ -189,7 +201,7 @@ service cloud.firestore {
       allow create: if isValidId(settingId)
         && settingId == 'business'
         && isValidBusinessSettings(incoming())
-        && isAdmin();
+        && isAuthorizedPassTx(incoming().lastTxId);
 
       allow update: if isValidId(settingId)
         && settingId == 'business'
@@ -199,12 +211,12 @@ service cloud.firestore {
           'deliveryBannerTitle', 'deliveryBannerSubtitle', 'deliveryDescription', 'deliveryTerms',
           'phoneNumber', 'whatsappNumber', 'email', 'location',
           'instagramHandle', 'instagramUrl', 'aboutText',
-          'updatedAt', 'updatedBy'
+          'updatedAt', 'updatedBy', 'lastTxId'
         ])
-        && isAdmin();
+        && isAuthorizedPassTx(incoming().lastTxId);
     }
 
-    // Aquarium fish catalog (publicly browsable; admin managed)
+    // Aquarium fish catalog (publicly browsable; passcode-verified writes; soft-delete via archived: true)
     match /fish/{fishId} {
       allow get: if isValidId(fishId);
       allow list: if resource.data.sortOrder >= 0;
@@ -212,7 +224,8 @@ service cloud.firestore {
       allow create: if isValidId(fishId)
         && isValidFishProduct(incoming())
         && incoming().createdAt == request.time
-        && isAdmin();
+        && incoming().archived == false
+        && isAuthorizedPassTx(incoming().lastTxId);
 
       allow update: if isValidId(fishId)
         && isValidFishProduct(incoming())
@@ -221,14 +234,14 @@ service cloud.firestore {
           'name', 'scientificName', 'category', 'priceInr', 'priceUnit',
           'description', 'imageUrl', 'sizeLabel', 'availability',
           'deliveryAvailable', 'deliveryNote', 'featured', 'sortOrder',
-          'updatedAt', 'updatedBy'
+          'archived', 'updatedAt', 'updatedBy', 'lastTxId'
         ])
-        && isAdmin();
+        && isAuthorizedPassTx(incoming().lastTxId);
 
-      allow delete: if isValidId(fishId) && isAdmin();
+      allow delete: if false;
     }
 
-    // Instagram gallery items (publicly browsable; admin managed)
+    // Instagram gallery items (publicly browsable; passcode-verified writes; soft-delete via archived: true)
     match /instagram/{postId} {
       allow get: if isValidId(postId);
       allow list: if resource.data.sortOrder >= 0;
@@ -236,21 +249,22 @@ service cloud.firestore {
       allow create: if isValidId(postId)
         && isValidInstagramPost(incoming())
         && incoming().createdAt == request.time
-        && isAdmin();
+        && incoming().archived == false
+        && isAuthorizedPassTx(incoming().lastTxId);
 
       allow update: if isValidId(postId)
         && isValidInstagramPost(incoming())
         && incoming().createdAt == existing().createdAt
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'caption', 'imageUrl', 'postUrl', 'tag', 'sortOrder',
-          'updatedAt', 'updatedBy'
+          'archived', 'updatedAt', 'updatedBy', 'lastTxId'
         ])
-        && isAdmin();
+        && isAuthorizedPassTx(incoming().lastTxId);
 
-      allow delete: if isValidId(postId) && isAdmin();
+      allow delete: if false;
     }
 
-    // Custom social/external links (YouTube, Facebook, Telegram, etc.)
+    // Custom social/external links (YouTube, Facebook, Telegram, etc.; soft-delete via archived: true)
     match /socialLinks/{linkId} {
       allow get: if isValidId(linkId);
       allow list: if resource.data.sortOrder >= 0;
@@ -258,18 +272,19 @@ service cloud.firestore {
       allow create: if isValidId(linkId)
         && isValidSocialLink(incoming())
         && incoming().createdAt == request.time
-        && isAdmin();
+        && incoming().archived == false
+        && isAuthorizedPassTx(incoming().lastTxId);
 
       allow update: if isValidId(linkId)
         && isValidSocialLink(incoming())
         && incoming().createdAt == existing().createdAt
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'label', 'platform', 'url', 'sortOrder',
-          'updatedAt', 'updatedBy'
+          'archived', 'updatedAt', 'updatedBy', 'lastTxId'
         ])
-        && isAdmin();
+        && isAuthorizedPassTx(incoming().lastTxId);
 
-      allow delete: if isValidId(linkId) && isAdmin();
+      allow delete: if false;
     }
   }
 }

@@ -1,7 +1,7 @@
 import { useState, useEffect, type FormEvent } from 'react';
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import type { User } from 'firebase/auth';
+import { doc, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { ExternalLink, Save } from 'lucide-react';
+import { stageAdminPassReceipt } from '../../adminAuth';
 import { db, handleFirestoreError, OperationType } from '../../firebase';
 import {
   BLUEPRINT_LIMITS,
@@ -16,7 +16,7 @@ import {
 interface AdminSettingsTabProps {
   mode: 'contact-delivery' | 'brand';
   settings: BusinessSettings;
-  user: User;
+  adminPasscode: string;
   onSaved: (msg: string) => void;
   onError: (msg: string) => void;
 }
@@ -24,7 +24,7 @@ interface AdminSettingsTabProps {
 export function AdminSettingsTab({
   mode,
   settings,
-  user,
+  adminPasscode,
   onSaved,
   onError,
 }: AdminSettingsTabProps) {
@@ -85,7 +85,9 @@ export function AdminSettingsTab({
 
     setSaving(true);
     try {
-      await setDoc(doc(db, 'settings', 'business'), {
+      const batch = writeBatch(db);
+      const txId = stageAdminPassReceipt(batch, adminPasscode);
+      batch.set(doc(db, 'settings', 'business'), {
         businessName: cleaned.businessName,
         tagline: cleaned.tagline,
         heroSubtitle: cleaned.heroSubtitle,
@@ -101,15 +103,17 @@ export function AdminSettingsTab({
         instagramUrl: cleaned.instagramUrl,
         aboutText: cleaned.aboutText,
         updatedAt: serverTimestamp(),
-        updatedBy: user.uid,
+        updatedBy: 'admin-panel',
+        lastTxId: txId,
       });
+      await batch.commit();
       onSaved(
         mode === 'contact-delivery'
           ? 'Contact and delivery settings saved live.'
           : 'Homepage and brand settings saved live.'
       );
     } catch (err) {
-      onError('Could not save settings. Check that you are signed in as a verified admin.');
+      onError('Could not save settings. Lock and re-enter the passcode to try again.');
       handleFirestoreError(err, OperationType.WRITE, 'settings/business');
     } finally {
       setSaving(false);

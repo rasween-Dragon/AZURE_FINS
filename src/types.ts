@@ -51,6 +51,7 @@ export interface BusinessSettings {
   aboutText: string;
   updatedAt?: Timestamp | Date | string;
   updatedBy?: string;
+  lastTxId?: string;
 }
 
 export interface FishProduct {
@@ -68,9 +69,11 @@ export interface FishProduct {
   deliveryNote: string;
   featured: boolean;
   sortOrder: number;
+  archived?: boolean;
   createdAt?: Timestamp | Date | string;
   updatedAt?: Timestamp | Date | string;
   updatedBy?: string;
+  lastTxId?: string;
 }
 
 export interface InstagramPost {
@@ -80,9 +83,11 @@ export interface InstagramPost {
   postUrl: string;
   tag: string;
   sortOrder: number;
+  archived?: boolean;
   createdAt?: Timestamp | Date | string;
   updatedAt?: Timestamp | Date | string;
   updatedBy?: string;
+  lastTxId?: string;
 }
 
 export type SocialPlatform =
@@ -112,9 +117,11 @@ export interface SocialLink {
   platform: SocialPlatform;
   url: string;
   sortOrder: number;
+  archived?: boolean;
   createdAt?: Timestamp | Date | string;
   updatedAt?: Timestamp | Date | string;
   updatedBy?: string;
+  lastTxId?: string;
 }
 
 /** Strict limits mirrored verbatim from firebase-blueprint.json & firestore.rules */

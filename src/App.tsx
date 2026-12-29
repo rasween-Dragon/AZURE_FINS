@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
 import { collection, doc, limit, onSnapshot, query, where } from 'firebase/firestore';
-import { auth, db, handleFirestoreError, OperationType } from './firebase';
+import { db, handleFirestoreError, OperationType } from './firebase';
 import {
   DEFAULT_BUSINESS_SETTINGS,
   DEFAULT_FISH_CATALOG,
@@ -32,6 +31,7 @@ import { AdminLockScreen } from './components/AdminLockScreen';
 
 const MOOD_STORAGE_KEY = 'azure_fins_tank_mood';
 const DISTRICT_STORAGE_KEY = 'azure_fins_kerala_district';
+const ADMIN_SESSION_KEY = 'azure_fins_admin_session';
 
 function isAdminPath(pathname: string): boolean {
   const clean = pathname.replace(/\/+$/, '').toLowerCase();
@@ -59,15 +59,19 @@ function loadInitialDistrict(): KeralaDistrict | '' {
   }
 }
 
-function StorefrontApp() {
-  const [user, setUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState(false);
+function loadSessionPasscode(): string {
+  try {
+    return window.sessionStorage.getItem(ADMIN_SESSION_KEY) || '';
+  } catch {
+    return '';
+  }
+}
 
+function StorefrontApp() {
   const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() =>
     isAdminPath(window.location.pathname)
   );
-  const [pinUnlocked, setPinUnlocked] = useState(false);
-  const [forcePinSetup, setForcePinSetup] = useState(false);
+  const [adminPasscode, setAdminPasscode] = useState<string>(loadSessionPasscode);
 
   const [selectedFish, setSelectedFish] = useState<FishProduct | null>(null);
   const [tankMood, setTankMood] = useState<TankMood>(loadInitialMood);
@@ -85,10 +89,6 @@ function StorefrontApp() {
     const handlePopState = () => {
       const nextIsAdmin = isAdminPath(window.location.pathname);
       setIsAdminRoute(nextIsAdmin);
-      if (!nextIsAdmin) {
-        setPinUnlocked(false);
-        setForcePinSetup(false);
-      }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -106,11 +106,18 @@ function StorefrontApp() {
     }
   }, [isAdminRoute]);
 
+  const lockAdmin = useCallback(() => {
+    setAdminPasscode('');
+    try {
+      window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
   const exitAdmin = useCallback(() => {
     window.history.pushState({}, '', '/');
     setIsAdminRoute(false);
-    setPinUnlocked(false);
-    setForcePinSetup(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -134,13 +141,6 @@ function StorefrontApp() {
       // Ignore storage access errors
     }
   }, [selectedDistrict]);
-
-  useEffect(() => {
-    return onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setAuthReady(true);
-    });
-  }, []);
 
   useEffect(() => {
     const unsubSettings = onSnapshot(
@@ -171,6 +171,7 @@ function StorefrontApp() {
       (snapshot) => {
         const items = snapshot.docs
           .map((d) => ({ id: d.id, ...(d.data() as Omit<FishProduct, 'id'>) }))
+          .filter((item) => !item.archived)
           .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
         setFirestoreFish(items);
         setFishLoaded(true);
@@ -191,6 +192,7 @@ function StorefrontApp() {
       (snapshot) => {
         const items = snapshot.docs
           .map((d) => ({ id: d.id, ...(d.data() as Omit<InstagramPost, 'id'>) }))
+          .filter((item) => !item.archived)
           .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
         setFirestorePosts(items);
       },
@@ -209,6 +211,7 @@ function StorefrontApp() {
       (snapshot) => {
         const items = snapshot.docs
           .map((d) => ({ id: d.id, ...(d.data() as Omit<SocialLink, 'id'>) }))
+          .filter((item) => !item.archived)
           .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
         setSocialLinks(items);
       },
@@ -225,43 +228,38 @@ function StorefrontApp() {
     };
   }, []);
 
-  // Direct /admin route: render full-screen skull + amber passcode lock screen first
-  if (isAdminRoute && !pinUnlocked) {
+  // Direct /admin route: render full-screen skull + amber passcode lock screen
+  if (isAdminRoute && !adminPasscode) {
     return (
       <AdminLockScreen
-        forceSetupMode={forcePinSetup}
-        onUnlock={() => {
-          setForcePinSetup(false);
-          setPinUnlocked(true);
-        }}
-        onForgotBypassWithGoogle={() => {
-          setForcePinSetup(false);
-          setPinUnlocked(true);
+        onUnlock={(verifiedPasscode) => {
+          setAdminPasscode(verifiedPasscode);
+          try {
+            window.sessionStorage.setItem(ADMIN_SESSION_KEY, verifiedPasscode);
+          } catch {
+            // Ignore storage access errors
+          }
         }}
         onExit={exitAdmin}
       />
     );
   }
 
-  // Unlocked /admin dashboard view (still verified by Google Auth + Firestore rules)
-  if (isAdminRoute && pinUnlocked) {
+  // Unlocked /admin dashboard view (live real-time updates)
+  if (isAdminRoute && adminPasscode) {
     return (
       <div className="relative min-h-screen overflow-x-clip">
         <UnderwaterScene />
         <main className="relative z-10">
           <AdminDashboard
-            user={user}
-            authReady={authReady}
+            adminPasscode={adminPasscode}
             settings={settings}
             firestoreFish={firestoreFish}
             hasRemoteCatalog={firestoreFish.length > 0}
             firestorePosts={firestorePosts}
             hasRemoteGallery={firestorePosts.length > 0}
             socialLinks={socialLinks}
-            onLockScreen={(resetPin = false) => {
-              setForcePinSetup(resetPin);
-              setPinUnlocked(false);
-            }}
+            onLockScreen={lockAdmin}
             onExit={exitAdmin}
           />
         </main>

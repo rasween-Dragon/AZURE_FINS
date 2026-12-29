@@ -1,14 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import {
-  deleteDoc,
-  doc,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-  writeBatch,
-} from 'firebase/firestore';
-import type { User } from 'firebase/auth';
+import { doc, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { Database, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { stageAdminPassReceipt } from '../../adminAuth';
 import { db, handleFirestoreError, OperationType } from '../../firebase';
 import { DEFAULT_INSTAGRAM_GALLERY, FARM_PHOTO_LIBRARY } from '../../data/defaultCatalog';
 import {
@@ -23,7 +16,7 @@ interface AdminInstagramTabProps {
   firestorePosts: InstagramPost[];
   hasRemoteGallery: boolean;
   defaultInstagramUrl: string;
-  user: User;
+  adminPasscode: string;
   onSaved: (msg: string) => void;
   onError: (msg: string) => void;
 }
@@ -41,7 +34,7 @@ export function AdminInstagramTab({
   firestorePosts,
   hasRemoteGallery,
   defaultInstagramUrl,
-  user,
+  adminPasscode,
   onSaved,
   onError,
 }: AdminInstagramTabProps) {
@@ -79,6 +72,7 @@ export function AdminInstagramTab({
     setSeeding(true);
     try {
       const batch = writeBatch(db);
+      const txId = stageAdminPassReceipt(batch, adminPasscode);
       for (const item of DEFAULT_INSTAGRAM_GALLERY) {
         const ref = doc(db, 'instagram', item.id);
         batch.set(ref, {
@@ -87,9 +81,11 @@ export function AdminInstagramTab({
           postUrl: item.postUrl,
           tag: item.tag,
           sortOrder: item.sortOrder,
+          archived: false,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-          updatedBy: user.uid,
+          updatedBy: 'admin-panel',
+          lastTxId: txId,
         });
       }
       await batch.commit();
@@ -130,31 +126,37 @@ export function AdminInstagramTab({
     const docId = isNew ? `ig-${Date.now()}` : editing.id;
     setSaving(true);
     try {
+      const batch = writeBatch(db);
+      const txId = stageAdminPassReceipt(batch, adminPasscode);
       const ref = doc(db, 'instagram', docId);
       if (isNew) {
-        await setDoc(ref, {
+        batch.set(ref, {
           caption,
           imageUrl,
           postUrl,
           tag,
           sortOrder,
+          archived: false,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-          updatedBy: user.uid,
+          updatedBy: 'admin-panel',
+          lastTxId: txId,
         });
-        onSaved('Instagram gallery item added.');
       } else {
-        await updateDoc(ref, {
+        batch.update(ref, {
           caption,
           imageUrl,
           postUrl,
           tag,
           sortOrder,
+          archived: false,
           updatedAt: serverTimestamp(),
-          updatedBy: user.uid,
+          updatedBy: 'admin-panel',
+          lastTxId: txId,
         });
-        onSaved('Instagram gallery item updated.');
       }
+      await batch.commit();
+      onSaved(isNew ? 'Instagram gallery item added.' : 'Instagram gallery item updated.');
       setEditing(null);
     } catch (err) {
       onError('Could not save gallery item.');
@@ -164,14 +166,27 @@ export function AdminInstagramTab({
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (post: InstagramPost) => {
     try {
-      await deleteDoc(doc(db, 'instagram', id));
+      const batch = writeBatch(db);
+      const txId = stageAdminPassReceipt(batch, adminPasscode);
+      batch.update(doc(db, 'instagram', post.id), {
+        caption: post.caption,
+        imageUrl: post.imageUrl,
+        postUrl: post.postUrl,
+        tag: post.tag || '',
+        sortOrder: post.sortOrder,
+        archived: true,
+        updatedAt: serverTimestamp(),
+        updatedBy: 'admin-panel',
+        lastTxId: txId,
+      });
+      await batch.commit();
       setConfirmDeleteId(null);
       onSaved('Gallery item removed.');
     } catch (err) {
       onError('Could not delete gallery item.');
-      handleFirestoreError(err, OperationType.DELETE, `instagram/${id}`);
+      handleFirestoreError(err, OperationType.DELETE, `instagram/${post.id}`);
     }
   };
 
@@ -369,7 +384,7 @@ export function AdminInstagramTab({
                   {confirmDeleteId === post.id ? (
                     <button
                       type="button"
-                      onClick={() => handleDelete(post.id)}
+                      onClick={() => handleDelete(post)}
                       className="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold"
                     >
                       Confirm

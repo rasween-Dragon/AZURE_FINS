@@ -101,7 +101,13 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "description": "UID of the admin who updated the settings."
+          "description": "Writer label (e.g. admin-panel)."
+        },
+        "lastTxId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Document ID of the companion write-only /adminPass/{txId} receipt."
         }
       },
       "required": [
@@ -120,7 +126,8 @@
         "instagramUrl",
         "aboutText",
         "updatedAt",
-        "updatedBy"
+        "updatedBy",
+        "lastTxId"
       ]
     },
     "FishProduct": {
@@ -184,6 +191,10 @@
         "sortOrder": {
           "type": "number"
         },
+        "archived": {
+          "type": "boolean",
+          "description": "Soft-delete flag; true hides the item from the public catalog."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -193,6 +204,11 @@
           "format": "date-time"
         },
         "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "lastTxId": {
           "type": "string",
           "minLength": 1,
           "maxLength": 128
@@ -212,9 +228,11 @@
         "deliveryNote",
         "featured",
         "sortOrder",
+        "archived",
         "createdAt",
         "updatedAt",
-        "updatedBy"
+        "updatedBy",
+        "lastTxId"
       ]
     },
     "InstagramPost": {
@@ -245,6 +263,10 @@
         "sortOrder": {
           "type": "number"
         },
+        "archived": {
+          "type": "boolean",
+          "description": "Soft-delete flag; true hides the post from the public gallery."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -257,6 +279,11 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128
+        },
+        "lastTxId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
         }
       },
       "required": [
@@ -265,9 +292,11 @@
         "postUrl",
         "tag",
         "sortOrder",
+        "archived",
         "createdAt",
         "updatedAt",
-        "updatedBy"
+        "updatedBy",
+        "lastTxId"
       ]
     },
     "SocialLink": {
@@ -293,6 +322,10 @@
         "sortOrder": {
           "type": "number"
         },
+        "archived": {
+          "type": "boolean",
+          "description": "Soft-delete flag; true hides the link from the public footer."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -305,6 +338,11 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128
+        },
+        "lastTxId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
         }
       },
       "required": [
@@ -312,48 +350,51 @@
         "platform",
         "url",
         "sortOrder",
+        "archived",
         "createdAt",
         "updatedAt",
-        "updatedBy"
+        "updatedBy",
+        "lastTxId"
       ]
     },
-    "AdminRecord": {
-      "title": "AdminRecord",
-      "description": "Read-only RBAC admin allowlist document managed outside client SDKs.",
+    "AdminPassReceipt": {
+      "title": "AdminPassReceipt",
+      "description": "Write-only passcode verification receipt checked via server-side salted SHA-256 in Firestore Security Rules.",
       "type": "object",
       "properties": {
-        "email": {
+        "pass": {
           "type": "string",
-          "maxLength": 160
+          "minLength": 1,
+          "maxLength": 32
         },
-        "addedAt": {
+        "at": {
           "type": "string",
           "format": "date-time"
         }
       },
-      "required": ["email", "addedAt"]
+      "required": ["pass", "at"]
     }
   },
   "firestore": {
+    "/adminPass/{txId}": {
+      "schema": { "$ref": "#/entities/AdminPassReceipt" },
+      "description": "Write-only passcode receipt collection. Never readable, updatable, or deletable."
+    },
     "/settings/{settingId}": {
       "schema": { "$ref": "#/entities/BusinessSettings" },
-      "description": "Publicly readable storefront configuration document (/settings/business). Writable only by verified admins."
+      "description": "Publicly readable storefront configuration document (/settings/business). Writable only via passcode-verified atomic batch."
     },
     "/fish/{fishId}": {
       "schema": { "$ref": "#/entities/FishProduct" },
-      "description": "Public aquarium fish catalog. Create, update, and delete restricted to verified admins."
+      "description": "Public aquarium fish catalog. Create and update (including soft-delete via archived: true) require passcode-verified atomic batch. Hard deletes denied."
     },
     "/instagram/{postId}": {
       "schema": { "$ref": "#/entities/InstagramPost" },
-      "description": "Curated @azure_fins gallery items. Create, update, and delete restricted to verified admins."
+      "description": "Curated @azure_fins gallery items. Create and update (including soft-delete via archived: true) require passcode-verified atomic batch. Hard deletes denied."
     },
     "/socialLinks/{linkId}": {
       "schema": { "$ref": "#/entities/SocialLink" },
-      "description": "Admin-managed social and external links such as YouTube, Facebook, Telegram, or websites. Publicly readable; admin writes only."
-    },
-    "/admins/{adminUid}": {
-      "schema": { "$ref": "#/entities/AdminRecord" },
-      "description": "Trusted admin UID registry. No client writes allowed."
+      "description": "Admin-managed social and external links such as YouTube, Facebook, Telegram, or websites. Publicly readable; passcode-verified writes with soft-delete."
     }
   }
 }

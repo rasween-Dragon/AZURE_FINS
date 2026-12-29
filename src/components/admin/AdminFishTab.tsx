@@ -1,14 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import {
-  deleteDoc,
-  doc,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-  writeBatch,
-} from 'firebase/firestore';
-import type { User } from 'firebase/auth';
+import { doc, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { Database, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { stageAdminPassReceipt } from '../../adminAuth';
 import { db, handleFirestoreError, OperationType } from '../../firebase';
 import { DEFAULT_FISH_CATALOG, FARM_PHOTO_LIBRARY } from '../../data/defaultCatalog';
 import {
@@ -26,7 +19,7 @@ import { SafeImage } from '../SafeImage';
 interface AdminFishTabProps {
   firestoreFish: FishProduct[];
   hasRemoteCatalog: boolean;
-  user: User;
+  adminPasscode: string;
   onSaved: (msg: string) => void;
   onError: (msg: string) => void;
 }
@@ -78,7 +71,7 @@ function makeSlug(name: string): string {
 export function AdminFishTab({
   firestoreFish,
   hasRemoteCatalog,
-  user,
+  adminPasscode,
   onSaved,
   onError,
 }: AdminFishTabProps) {
@@ -117,6 +110,7 @@ export function AdminFishTab({
     setSeeding(true);
     try {
       const batch = writeBatch(db);
+      const txId = stageAdminPassReceipt(batch, adminPasscode);
       for (const item of DEFAULT_FISH_CATALOG) {
         const ref = doc(db, 'fish', item.id);
         batch.set(ref, {
@@ -133,9 +127,11 @@ export function AdminFishTab({
           deliveryNote: item.deliveryNote,
           featured: item.featured,
           sortOrder: item.sortOrder,
+          archived: false,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-          updatedBy: user.uid,
+          updatedBy: 'admin-panel',
+          lastTxId: txId,
         });
       }
       await batch.commit();
@@ -180,9 +176,11 @@ export function AdminFishTab({
     const docId = isNew ? makeSlug(name) : editing.id;
     setSaving(true);
     try {
+      const batch = writeBatch(db);
+      const txId = stageAdminPassReceipt(batch, adminPasscode);
       const ref = doc(db, 'fish', docId);
       if (isNew) {
-        await setDoc(ref, {
+        batch.set(ref, {
           name,
           scientificName,
           category: editing.category,
@@ -196,13 +194,14 @@ export function AdminFishTab({
           deliveryNote,
           featured: editing.featured,
           sortOrder,
+          archived: false,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-          updatedBy: user.uid,
+          updatedBy: 'admin-panel',
+          lastTxId: txId,
         });
-        onSaved(`${name} added to your catalog.`);
       } else {
-        await updateDoc(ref, {
+        batch.update(ref, {
           name,
           scientificName,
           category: editing.category,
@@ -216,11 +215,14 @@ export function AdminFishTab({
           deliveryNote,
           featured: editing.featured,
           sortOrder,
+          archived: false,
           updatedAt: serverTimestamp(),
-          updatedBy: user.uid,
+          updatedBy: 'admin-panel',
+          lastTxId: txId,
         });
-        onSaved(`${name} updated.`);
       }
+      await batch.commit();
+      onSaved(isNew ? `${name} added to your catalog.` : `${name} updated.`);
       setEditing(null);
     } catch (err) {
       onError('Could not save fish product.');
@@ -230,14 +232,35 @@ export function AdminFishTab({
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (fish: FishProduct) => {
     try {
-      await deleteDoc(doc(db, 'fish', id));
+      const batch = writeBatch(db);
+      const txId = stageAdminPassReceipt(batch, adminPasscode);
+      batch.update(doc(db, 'fish', fish.id), {
+        name: fish.name,
+        scientificName: fish.scientificName || '',
+        category: fish.category,
+        priceInr: fish.priceInr,
+        priceUnit: fish.priceUnit,
+        description: fish.description,
+        imageUrl: fish.imageUrl,
+        sizeLabel: fish.sizeLabel || '',
+        availability: fish.availability,
+        deliveryAvailable: fish.deliveryAvailable,
+        deliveryNote: fish.deliveryNote || '',
+        featured: fish.featured,
+        sortOrder: fish.sortOrder,
+        archived: true,
+        updatedAt: serverTimestamp(),
+        updatedBy: 'admin-panel',
+        lastTxId: txId,
+      });
+      await batch.commit();
       setConfirmDeleteId(null);
       onSaved('Fish product removed.');
     } catch (err) {
       onError('Could not delete fish product.');
-      handleFirestoreError(err, OperationType.DELETE, `fish/${id}`);
+      handleFirestoreError(err, OperationType.DELETE, `fish/${fish.id}`);
     }
   };
 
@@ -556,7 +579,7 @@ export function AdminFishTab({
                 {confirmDeleteId === fish.id ? (
                   <button
                     type="button"
-                    onClick={() => handleDelete(fish.id)}
+                    onClick={() => handleDelete(fish)}
                     className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold"
                   >
                     Confirm

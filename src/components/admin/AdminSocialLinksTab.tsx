@@ -1,12 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import {
-  deleteDoc,
-  doc,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-} from 'firebase/firestore';
-import type { User } from 'firebase/auth';
+import { doc, serverTimestamp, writeBatch } from 'firebase/firestore';
 import {
   ExternalLink,
   Globe,
@@ -21,6 +14,7 @@ import {
   X,
   Youtube,
 } from 'lucide-react';
+import { stageAdminPassReceipt } from '../../adminAuth';
 import { db, handleFirestoreError, OperationType } from '../../firebase';
 import {
   BLUEPRINT_LIMITS,
@@ -32,7 +26,7 @@ import {
 
 interface AdminSocialLinksTabProps {
   links: SocialLink[];
-  user: User;
+  adminPasscode: string;
   onSaved: (msg: string) => void;
   onError: (msg: string) => void;
 }
@@ -68,7 +62,7 @@ export function getPlatformIcon(platform: SocialPlatform) {
 
 export function AdminSocialLinksTab({
   links,
-  user,
+  adminPasscode,
   onSaved,
   onError,
 }: AdminSocialLinksTabProps) {
@@ -124,29 +118,35 @@ export function AdminSocialLinksTab({
 
     setSaving(true);
     try {
+      const batch = writeBatch(db);
+      const txId = stageAdminPassReceipt(batch, adminPasscode);
       const ref = doc(db, 'socialLinks', docId);
       if (isNew) {
-        await setDoc(ref, {
+        batch.set(ref, {
           label,
           platform: editing.platform,
           url,
           sortOrder,
+          archived: false,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-          updatedBy: user.uid,
+          updatedBy: 'admin-panel',
+          lastTxId: txId,
         });
-        onSaved(`${label} link added.`);
       } else {
-        await updateDoc(ref, {
+        batch.update(ref, {
           label,
           platform: editing.platform,
           url,
           sortOrder,
+          archived: false,
           updatedAt: serverTimestamp(),
-          updatedBy: user.uid,
+          updatedBy: 'admin-panel',
+          lastTxId: txId,
         });
-        onSaved(`${label} link updated.`);
       }
+      await batch.commit();
+      onSaved(isNew ? `${label} link added.` : `${label} link updated.`);
       setEditing(null);
     } catch (err) {
       onError('Could not save social link.');
@@ -160,14 +160,26 @@ export function AdminSocialLinksTab({
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (item: SocialLink) => {
     try {
-      await deleteDoc(doc(db, 'socialLinks', id));
+      const batch = writeBatch(db);
+      const txId = stageAdminPassReceipt(batch, adminPasscode);
+      batch.update(doc(db, 'socialLinks', item.id), {
+        label: item.label,
+        platform: item.platform,
+        url: item.url,
+        sortOrder: item.sortOrder,
+        archived: true,
+        updatedAt: serverTimestamp(),
+        updatedBy: 'admin-panel',
+        lastTxId: txId,
+      });
+      await batch.commit();
       setConfirmDeleteId(null);
       onSaved('Link removed.');
     } catch (err) {
       onError('Could not delete link.');
-      handleFirestoreError(err, OperationType.DELETE, `socialLinks/${id}`);
+      handleFirestoreError(err, OperationType.DELETE, `socialLinks/${item.id}`);
     }
   };
 
@@ -347,7 +359,7 @@ export function AdminSocialLinksTab({
                   {confirmDeleteId === item.id ? (
                     <button
                       type="button"
-                      onClick={() => handleDelete(item.id)}
+                      onClick={() => handleDelete(item)}
                       className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold"
                     >
                       Confirm
