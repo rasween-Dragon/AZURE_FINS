@@ -26,7 +26,7 @@ service cloud.firestore {
       return pass is string
         && pass.size() >= 1
         && pass.size() <= 32
-        && hashing.sha256(('azure_fins_pass:' + pass).toUtf8()).toBase64() == 'U75DEveff012hJjbPmtAXe52+G+33bvOHAEauslb/fs=';
+        && hashing.sha256(('azure_fins_pass:' + pass).toUtf8()).toBase64() == 'U75DEveff012hJjbPmtAXe52-G-33bvOHAEauslb_fs=';
     }
 
     function isAuthorizedPassTx(txId) {
