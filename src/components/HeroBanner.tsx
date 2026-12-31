@@ -74,8 +74,11 @@ export function HeroBanner({
         >
           <SafeImage
             src={HERO_IMAGE_URL}
-            alt="AZURE FINS sapphire freshwater aquarium with iridescent fish"
+            alt="AZURE FINS sapphire planted freshwater aquarium featuring a Betta fish and schooling tetras"
             fallbackTitle={settings.businessName}
+            loading="eager"
+            decoding="sync"
+            fetchPriority="high"
             className="w-full h-full object-cover object-center"
           />
         </div>
@@ -104,6 +107,7 @@ export function HeroBanner({
           <div className="max-w-2xl animate-hero-float">
             <h1 className="font-display font-bold tracking-[0.06em] text-[#F4FAFF] azure-glow-text text-[clamp(2.5rem,6vw,4.5rem)] leading-[1.02] text-balance">
               {settings.businessName}
+              <span className="sr-only"> – Aquarium Fish Farm Delivering Across Kerala</span>
             </h1>
             <p className="mt-3 font-display font-semibold tracking-[0.14em] text-[#7FD1FF] azure-glow-subtle text-base sm:text-xl text-balance">
               {settings.tagline}
@@ -111,7 +115,7 @@ export function HeroBanner({
             <p className="mt-2 font-display font-medium tracking-[0.1em] text-[#D7ECFF] text-sm sm:text-base">
               {settings.heroSubtitle}
             </p>
-            <p className="mt-5 text-sm sm:text-[15px] text-[#C5DDF5] leading-relaxed max-w-xl">
+            <p id="about" className="mt-5 text-sm sm:text-[15px] text-[#C5DDF5] leading-relaxed max-w-xl scroll-mt-24">
               {settings.aboutText}
             </p>
 
@@ -168,7 +172,10 @@ export function HeroBanner({
               />
               <img
                 src="/assets/aistudio/57427b51-dc50-4830-ab5e-d7a494ac370e_280a7e29.png"
-                alt={`${settings.businessName} official logo`}
+                alt={`${settings.businessName} aquarium fish farm logo featuring a sapphire Betta fish`}
+                width={208}
+                height={208}
+                decoding="async"
                 className="relative w-36 h-36 sm:w-44 sm:h-44 lg:w-52 lg:h-52 rounded-full object-cover ring-2 ring-sky-300/40 shadow-[0_0_48px_-6px_var(--accent-glow)]"
               />
             </div>

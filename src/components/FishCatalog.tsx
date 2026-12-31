@@ -63,6 +63,7 @@ export function FishCatalog({
       id="collection"
       className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 py-14 sm:py-20"
     >
+      <span id="products" className="sr-only scroll-mt-20" aria-hidden="true" />
       {/* Section Heading */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
         <div>
@@ -70,7 +71,7 @@ export function FishCatalog({
             Aquarium Fish Collection
           </h2>
           <p className="mt-2.5 text-sm sm:text-[15px] text-[#9FC3E6] max-w-xl leading-relaxed">
-            Healthy tank-raised specimens prepared for home aquariums and collectors across Kerala.
+            Healthy tank-raised Betta, Discus, Guppy, Flowerhorn, and Arowana prepared for home aquariums and collectors across Kerala.
           </p>
         </div>
 
@@ -179,7 +180,7 @@ export function FishCatalog({
                 >
                   <SafeImage
                     src={fish.imageUrl}
-                    alt={fish.name}
+                    alt={`${fish.name}${fish.scientificName ? ` (${fish.scientificName})` : ''} – ${fish.category} aquarium fish`}
                     fallbackTitle={fish.name}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
@@ -220,6 +221,12 @@ export function FishCatalog({
                       {fish.name}
                     </button>
                   </h3>
+
+                  {fish.scientificName && (
+                    <p className="mt-0.5 text-xs italic text-[#84AED6]">
+                      {fish.scientificName}
+                    </p>
+                  )}
 
                   {/* Description */}
                   <p className="mt-2 text-sm text-[#A9CBEB] leading-relaxed line-clamp-2 flex-1">

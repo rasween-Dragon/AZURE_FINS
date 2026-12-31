@@ -31,12 +31,16 @@ export function ContactFooter({ settings, socialLinks, enquiry }: ContactFooterP
             <div className="inline-flex items-center gap-3">
               <img
                 src="/assets/aistudio/57427b51-dc50-4830-ab5e-d7a494ac370e_280a7e29.png"
-                alt={`${settings.businessName} logo`}
+                alt={`${settings.businessName} aquarium fish farm logo`}
+                width={44}
+                height={44}
+                loading="lazy"
+                decoding="async"
                 className="w-11 h-11 rounded-full object-cover ring-1 ring-sky-300/35 shadow-[0_0_20px_-4px_var(--accent-glow)] shrink-0"
               />
-              <h2 className="font-display text-2xl font-bold tracking-[0.14em] text-[#F0F7FF] azure-glow-subtle">
+              <p className="font-display text-2xl font-bold tracking-[0.14em] text-[#F0F7FF] azure-glow-subtle">
                 {settings.businessName}
-              </h2>
+              </p>
             </div>
             <p className="mt-2 text-xs font-semibold tracking-[0.14em] text-[#7FD1FF]">
               {settings.tagline} · {settings.heroSubtitle}

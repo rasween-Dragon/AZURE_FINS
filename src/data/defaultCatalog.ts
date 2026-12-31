@@ -41,7 +41,7 @@ export const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
   deliveryBannerTitle: 'KERALA-WIDE DELIVERY AVAILABLE',
   deliveryBannerSubtitle: 'Your Favourite Aquarium Fish, Delivered Across Kerala!',
   deliveryDescription:
-    'We are an aquarium fish farm offering online fish sales with delivery throughout Kerala, India. Browse our healthy tank-raised collection and reach out on WhatsApp to confirm stock and delivery options for your district.',
+    'We are an aquarium fish farm offering online fish sales with delivery throughout all 14 districts of Kerala, India. Browse our healthy tank-raised Betta, Discus, Guppy, Flowerhorn, and Arowana collection and reach out on WhatsApp to confirm stock and delivery options for your district.',
   deliveryTerms: '',
   phoneNumber: '',
   whatsappNumber: '',
@@ -50,7 +50,7 @@ export const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
   instagramHandle: '@azure_fins',
   instagramUrl: 'https://www.instagram.com/azure_fins/',
   aboutText:
-    'Raised with patience in clean, carefully maintained freshwater tanks, every specimen at AZURE FINS is selected for vibrant natural colour, active temperament, and strong fin structure before it joins your aquarium.',
+    'Raised with patience in clean, carefully maintained freshwater tanks, our Betta, Discus, Guppy, Flowerhorn, and Arowana varieties at AZURE FINS are selected for vibrant natural colour, active temperament, and strong fin structure before joining your aquarium.',
 };
 
 /**

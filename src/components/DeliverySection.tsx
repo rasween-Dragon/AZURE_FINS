@@ -60,6 +60,9 @@ export function DeliverySection({ settings, enquiry }: DeliverySectionProps) {
             <p className="mt-5 text-sm sm:text-[15px] text-[#C2DCF5] leading-relaxed max-w-xl">
               {settings.deliveryDescription}
             </p>
+            <p className="mt-3 text-sm text-[#A9CBEB] leading-relaxed max-w-xl">
+              We support enquiries from all 14 districts of Kerala, including Thiruvananthapuram, Kollam, Pathanamthitta, Alappuzha, Kottayam, Idukki, Ernakulam (Kochi), Thrissur, Palakkad, Malappuram, Kozhikode, Wayanad, Kannur, and Kasaragod.
+            </p>
 
             {/* Show delivery terms/conditions ONLY when admin explicitly configures them */}
             {settings.deliveryTerms.trim() && (

@@ -95,14 +95,28 @@ function StorefrontApp() {
   }, []);
 
   useEffect(() => {
-    const existing = document.head.querySelector('link[rel="canonical"]');
+    const existingCanonical = document.head.querySelector('link[rel="canonical"]');
+    const existingRobots = document.head.querySelector('meta[name="robots"]');
     if (isAdminRoute) {
-      existing?.remove();
-    } else if (!existing) {
-      const link = document.createElement('link');
-      link.rel = 'canonical';
-      link.href = 'https://azure-fins.vercel.app/';
-      document.head.appendChild(link);
+      existingCanonical?.remove();
+      document.title = 'Admin – AZURE FINS';
+      if (existingRobots) {
+        existingRobots.setAttribute('content', 'noindex, nofollow');
+      } else {
+        const robots = document.createElement('meta');
+        robots.name = 'robots';
+        robots.content = 'noindex, nofollow';
+        document.head.appendChild(robots);
+      }
+    } else {
+      document.title = 'AZURE FINS – Aquarium Fish Farm | Kerala Delivery';
+      existingRobots?.remove();
+      if (!existingCanonical) {
+        const link = document.createElement('link');
+        link.rel = 'canonical';
+        link.href = 'https://azure-fins.vercel.app/';
+        document.head.appendChild(link);
+      }
     }
   }, [isAdminRoute]);
 

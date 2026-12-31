@@ -22,7 +22,7 @@ export function InstagramGallery({ settings, posts }: InstagramGalleryProps) {
             From Our Aquariums
           </h2>
           <p className="mt-2 text-sm sm:text-[15px] text-[#9FC3E6] max-w-lg leading-relaxed">
-            Follow our latest tank-raised arrivals and aquarium moments on Instagram.
+            Follow our latest tank-raised Betta, Discus, Guppy, Flowerhorn, and Arowana arrivals, care updates, and aquarium moments from Kerala on Instagram.
           </p>
         </div>
 
@@ -48,7 +48,7 @@ export function InstagramGallery({ settings, posts }: InstagramGalleryProps) {
           >
             <SafeImage
               src={post.imageUrl}
-              alt={post.caption}
+              alt={`${post.caption} – ${post.tag || settings.businessName}`}
               fallbackTitle={post.tag || settings.instagramHandle}
               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             />

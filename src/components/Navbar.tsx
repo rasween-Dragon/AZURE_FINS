@@ -26,7 +26,10 @@ export function Navbar({ businessName, instagramUrl }: NavbarProps) {
         >
           <img
             src="/assets/aistudio/57427b51-dc50-4830-ab5e-d7a494ac370e_280a7e29.png"
-            alt={`${businessName} logo`}
+            alt={`${businessName} aquarium fish farm logo`}
+            width={36}
+            height={36}
+            decoding="async"
             className="w-9 h-9 rounded-full object-cover ring-1 ring-sky-300/35 shadow-[0_0_16px_-2px_var(--accent-glow)] shrink-0"
           />
           <span>{businessName}</span>

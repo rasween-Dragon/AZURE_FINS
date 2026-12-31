@@ -71,8 +71,9 @@ export function FishDetailModal({
         <div className="relative bg-[#041022] aspect-[4/3] md:aspect-auto md:min-h-[460px] overflow-hidden">
           <SafeImage
             src={fish.imageUrl}
-            alt={fish.name}
+            alt={`${fish.name}${fish.scientificName ? ` (${fish.scientificName})` : ''} – ${fish.category} aquarium fish`}
             fallbackTitle={fish.name}
+            loading="eager"
             className="w-full h-full object-cover"
           />
           <div className="caustic-wave-soft" aria-hidden="true" />

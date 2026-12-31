@@ -40,7 +40,7 @@ const FISH_LANES: FishLane[] = [
   { id: 'f4', top: '79%', width: 54, direction: 'left', duration: '42s', delay: '-5s', opacity: 0.18 },
 ];
 
-function SwimmingFishSvg({ width }: { width: number }) {
+function SwimmingFishSvg({ width, gradientId }: { width: number; gradientId: string }) {
   return (
     <svg
       width={width}
@@ -50,7 +50,7 @@ function SwimmingFishSvg({ width }: { width: number }) {
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="azureFishBody" x1="0" y1="0" x2="120" y2="56" gradientUnits="userSpaceOnUse">
+        <linearGradient id={gradientId} x1="0" y1="0" x2="120" y2="56" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#60C5FF" stopOpacity="0.9" />
           <stop offset="65%" stopColor="#1B7ED6" stopOpacity="0.6" />
           <stop offset="100%" stopColor="#0D4B8C" stopOpacity="0.25" />
@@ -59,7 +59,7 @@ function SwimmingFishSvg({ width }: { width: number }) {
       <g className="animate-tail">
         <path
           d="M28 28C16 14 6 10 2 14C7 22 7 34 2 42C6 46 16 42 28 28Z"
-          fill="url(#azureFishBody)"
+          fill={`url(#${gradientId})`}
           opacity="0.78"
         />
       </g>
@@ -75,7 +75,7 @@ function SwimmingFishSvg({ width }: { width: number }) {
       />
       <path
         d="M26 28C37 14 62 11 88 18C99 21 108 25 114 28C108 31 99 35 88 38C62 45 37 42 26 28Z"
-        fill="url(#azureFishBody)"
+        fill={`url(#${gradientId})`}
       />
       <circle cx="96" cy="25" r="2.2" fill="#DDF3FF" opacity="0.8" />
     </svg>
@@ -169,7 +169,7 @@ export function UnderwaterScene() {
                 }`}
                 style={style}
               >
-                <SwimmingFishSvg width={fish.width} />
+                <SwimmingFishSvg width={fish.width} gradientId={`azureFishBody-${fish.id}`} />
               </div>
             );
           })}
